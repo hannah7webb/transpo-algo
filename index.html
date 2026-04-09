@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Driver Schedule</title>
+    <style>
+        /* Center everything horizontally */
+        body {
+            text-align: center;
+            margin-top: 50px; 
+            font-family: Arial, sans-serif;
+        }
+ 
+        /* Purple Run Scheduler button */
+        .run-btn {
+            background-color: #d0b6ff; 
+            color: rgb(0, 0, 0);
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin: 10px;
+        }
+
+        .run-btn:hover {
+            background-color: #dfcdff; 
+        }
+
+        /* Google Sheets themed button */
+        .sheets-btn {
+            background-color: #0F9D58;  /* Sheets green */
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin: 10px;
+        }
+
+        .sheets-btn:hover {
+            background-color: #0b7a44;  /* darker green on hover */
+        }
+
+        /* Center the table and add some spacing */
+        table {
+            margin: 20px auto;
+            border-collapse: collapse;
+            width: 80%;
+        }
+
+        th, td {
+            border: 1px solid #333;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <img src="static/images/logo.jpg" alt="NU Crew Logo" width="40">    <h1>Northwestern Crew <br> Weekly Driver Scheduler</h1>
+    <!-- Run Scheduler Button -->
+    <button class="run-btn" onclick="runSchedule()">Run Scheduler</button>
+
+    <!-- Edit in Sheets Button -->
+    <a href="https://docs.google.com/spreadsheets/d/1GuULCYUNKJ-ocSDlkk_RaHCpzR9WCZUVKQAJWRNqCiQ/edit?usp=sharing" target="_blank">
+        <button class="sheets-btn">Edit in Sheets</button>
+    </a>
+
+    <table id="scheduleTable">
+        <thead>
+            <tr>
+                <th>Monday</th>
+                <th>Tuesday</th>
+                <th>Wednesday</th>
+                <th>Thursday</th>
+                <th>Friday</th>
+                <th>Saturday</th>
+            </tr>
+        </thead>
+        <tbody id="scheduleBody"></tbody>
+    </table>
+
+    <script>
+        async function runSchedule() {
+            const response = await fetch('/run-schedule');
+            const data = await response.json();
+
+            const body = document.getElementById('scheduleBody');
+            body.innerHTML = ""; // clear old schedule
+
+            const maxRows = Math.max(...Object.values(data).map(drivers => drivers.length));
+
+            for (let i = 0; i < maxRows; i++) {
+                const row = document.createElement('tr');
+                for (const day of ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]) {
+                    const cell = document.createElement('td');
+                    cell.textContent = data[day][i] || "";
+                    row.appendChild(cell);
+                }
+                body.appendChild(row);
+            }
+        }
+    </script>
+</body>
+</html>
